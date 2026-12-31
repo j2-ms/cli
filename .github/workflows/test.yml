@@ -1,0 +1,34 @@
+name: CLI conversations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Check Go and Python against the shared transcripts
+        run: |
+          go mod download
+          go mod verify
+          go vet ./...
+          go test ./...
+          python3 -B -m unittest discover -v
+      - name: Compare the command examples
+        run: |
+          go run ./example > "$RUNNER_TEMP/go.txt"
+          python3 -B -m example > "$RUNNER_TEMP/python.txt"
+          diff -u "$RUNNER_TEMP/go.txt" "$RUNNER_TEMP/python.txt"

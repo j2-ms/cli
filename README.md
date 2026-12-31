@@ -5,10 +5,26 @@ Shared terminal components for [Stacksmith](https://github.com/j2-ms/stacksmith)
 Someone who knows one should recognize where to start, when to answer a
 question and how to pick up after a disconnect in the others.
 
-**Design stage.** There is no package to install yet. We’re starting with
-[three examples in Go and Python](https://github.com/j2-ms/cli/issues/1).
-The [vision](VISION.md) describes the experience we want. The
-[glossary](UBIQUITOUS_LANGUAGE.md) gives contributors a common vocabulary.
+Use the [Go package](render.go) or the [standard-library Python module](shared_cli.py)
+to show grouped help, named checks and a decision. The
+[example conversations](testdata/README.md) show what an operator sees
+after a typo, a refusal or a lost connection. They’re proposals for the
+two products. There’s no separate tool for operators to install.
+
+## Try a command
+
+From the repository root, pick one of these examples. Both print the
+same help and result for a fictional backup tool. They don’t read or
+change any backups.
+
+| Language | Run the example | Read the source |
+| --- | --- | --- |
+| Go 1.26+ | `go run ./example` | [`main.go`](example/main.go) |
+| Python 3.12+ | `python3 -B -m example` | [`__main__.py`](example/__main__.py) |
+
+On Windows, use `python` in place of `python3`. Look for the new
+`shelf check notes` entry. Can you tell why the file list passed but
+the contents still need checking?
 
 ## One help section, two widths
 
@@ -41,10 +57,10 @@ result stays in terminal scrollback.
    command’s own help, show what it needs, what it changes and a realistic
    invocation. Sketch a useful result, a way out of a mistake and a
    return to an existing installation.
-2. **Choose the components.** A status command might need a heading, a
-   target field, named checks and a command to investigate a problem. A
-   change may also need a review and a question. Keep private input in
-   your application.
+2. **[Choose the components](USAGE.md).** A status command might need a
+   heading, a target field, named checks and a command to investigate
+   a problem. A change may also need a review and a question. Keep
+   private input in your application.
 3. **Try the transcript.** Read it at 44 and 80 columns and without color
    or symbols. Can someone find the target, explain the result and copy
    the next command? Check the actual program’s pipes, JSON and exit codes
@@ -54,21 +70,39 @@ Bring an example to [the issue tracker](https://github.com/j2-ms/cli/issues)
 if a component is missing. Use fictional data. Include the moment someone
 gets stuck and what they need to know there.
 
-## How we’ll share the work
+## Run both suites
 
-We’ll use common examples and tests to guide two native implementations.
-Stacksmith can compile the Go components into its executable. Buzz Server
-can ship standard-library Python with its existing installer. Operators
-should never need a second runtime or a checkout of this repository.
-Each product can pin a reviewed version and upgrade on its own schedule.
-Fix shared behavior here so the next product gets the fix too.
+Both suites read [the same inputs](testdata/examples.json) and compare
+the results with the [plain transcripts](testdata/README.md). From this
+directory, run the following commands. Go fetches the pinned Unicode
+width package on the first build. Python needs no packages from pip.
+
+```sh
+go test ./...
+go vet ./...
+python3 -B -m unittest discover -v
+```
+
+When changing a conversation, review the transcript first, then check
+both implementations. Test what happens when a reader returns with work
+already saved. Keep real names, credentials and private answers out of
+examples and test output.
+
+## Ship with your CLI
+
+[Pin a reviewed revision](USAGE.md#ship-a-reviewed-revision) in the
+product build. Stacksmith can compile the Go components into its
+executable. Buzz Server can include one Python module in its existing
+operator archive. Neither installation needs a checkout, another runtime
+or a separate download for the components.
 
 Each product keeps its own commands, checks, permissions, actions and
 script interface. Follow adoption in
 [Stacksmith](https://github.com/j2-ms/stacksmith/issues/73) and
 [Buzz Server](https://github.com/j2-ms/buzz-server/issues/111).
 
-The [engineering principles](https://github.com/j2-ms/handbook/blob/main/PRINCIPLES.md),
+The [vision](VISION.md), [glossary](UBIQUITOUS_LANGUAGE.md),
+[engineering principles](https://github.com/j2-ms/handbook/blob/main/PRINCIPLES.md),
 [CLI guidance](https://github.com/j2-ms/handbook/blob/main/experiences/cli.md)
 and [installation lifecycle](https://github.com/j2-ms/handbook/blob/main/experiences/installed-software.md)
 guide the design.
