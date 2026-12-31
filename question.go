@@ -28,8 +28,11 @@ const (
 )
 
 func visible(text string) bool {
+	// Hangul fillers, blank Braille and Egyptian blanks occupy cells but
+	// cannot identify a target on their own. Preserve them in display text.
+	const blanks = "\u115f\u1160\u3164\uffa0\u2800\U00013441\U00013442"
 	return strings.IndexFunc(text, func(r rune) bool {
-		return !unicode.IsSpace(r) && !unsafeRune(r) && runeCells(r) > 0
+		return !unicode.IsSpace(r) && !unsafeRune(r) && runeCells(r) > 0 && !strings.ContainsRune(blanks, r)
 	}) >= 0
 }
 

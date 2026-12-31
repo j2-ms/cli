@@ -102,7 +102,11 @@ def _unsafe(char: str) -> bool:
 
 
 def _visible(text: str) -> bool:
-    return any(not c.isspace() and not _unsafe(c) and _cells(c) > 0 for c in text)
+    # Hangul fillers, blank Braille and Egyptian blanks can occupy cells
+    # without identifying a target. Preserve them in display text.
+    blanks = "\u115f\u1160\u3164\uffa0\u2800\U00013441\U00013442"
+    return any(not c.isspace() and not _unsafe(c) and _cells(c) > 0 and c not in blanks
+               for c in text)
 
 
 def _prose(text: str) -> str:

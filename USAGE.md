@@ -60,7 +60,10 @@ Show the current target, impact, what stays and any recovery limits.
 The application supplies the effect of declining. The renderer puts it
 before the question and always treats Enter as no. Give the review a
 visible title, paragraph or field value. A list of checks alone leaves
-the proposed change unexplained.
+the proposed change unexplained. Blank characters such as a Hangul filler
+or an empty Braille cell don't count as visible text. The application must
+still check that the operator can distinguish the target, especially when
+its name comes from another system.
 
 In Go, pass in the application's context, output writer and line reader.
 The reader must return the original newline and unblock on cancellation.

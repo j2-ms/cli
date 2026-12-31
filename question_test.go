@@ -21,24 +21,43 @@ func (w cancelWriter) Write(p []byte) (int, error) {
 }
 
 func TestNoUnattendedOrBlankQuestion(t *testing.T) {
-	q := examples(t).Question
-	r := Renderer{Terminal: true, Interactive: true}
-	for _, test := range []struct {
-		Renderer
-		Question
-	}{
-		{Renderer{}, q},
-		{Renderer{Terminal: true}, q},
-		{r, Question{Review: q.Review, Prompt: "\u200b", OnEnter: q.OnEnter}},
-		{r, Question{Review: q.Review, Prompt: "\ufe0f", OnEnter: q.OnEnter}},
-		{r, Question{Review: Section{Fields: []Field{{"Host", "\u0301"}}}, Prompt: q.Prompt, OnEnter: q.OnEnter}},
-		{r, Question{Review: q.Review, Prompt: q.Prompt}},
-		{r, Question{Review: Section{Title: "\r"}, Prompt: q.Prompt, OnEnter: q.OnEnter}},
-	} {
+	skip := func(r Renderer, q Question) {
+		t.Helper()
 		var out bytes.Buffer
-		if got := test.Ask(t.Context(), test.Question, &out, nil); got != NotAsked || out.Len() != 0 {
-			t.Fatalf("got %q, output %q", got, out.String())
+		read := func() (string, error) {
+			t.Error("read an answer without a usable question")
+			return "yes\n", nil
 		}
+		if got := r.Ask(t.Context(), q, &out, read); got != NotAsked || out.Len() != 0 {
+			t.Fatalf("got %q, output %+q", got, out.String())
+		}
+	}
+	data := examples(t)
+	q := data.Question
+	skip(Renderer{}, q)
+	skip(Renderer{Terminal: true}, q)
+	r := Renderer{Terminal: true, Interactive: true}
+	for _, blank := range data.BlankText {
+		skip(r, Question{Review: q.Review, Prompt: blank, OnEnter: q.OnEnter})
+		skip(r, Question{Review: q.Review, Prompt: q.Prompt, OnEnter: blank})
+		for _, review := range []Section{
+			{Title: blank}, {Text: []string{blank}}, {Fields: []Field{{"Host", blank}}},
+		} {
+			skip(r, Question{Review: review, Prompt: q.Prompt, OnEnter: q.OnEnter})
+		}
+	}
+}
+
+func TestVisibleNameKeepsFillers(t *testing.T) {
+	data := examples(t)
+	q := data.Question
+	name := data.External.VisibleName
+	q.Review = Section{Fields: []Field{{"Host", name}}}
+	r := Renderer{Terminal: true, Interactive: true}
+	var out bytes.Buffer
+	got := r.Ask(t.Context(), q, &out, func() (string, error) { return "yes\n", nil })
+	if got != Yes || !strings.Contains(out.String(), name) {
+		t.Fatalf("got %q, output %+q", got, out.String())
 	}
 }
 

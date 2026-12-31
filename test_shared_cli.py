@@ -142,17 +142,30 @@ class Terminal(unittest.TestCase):
 
     def test_no_unattended_or_blank_question(self):
         q = question()
-        renderer = Renderer(terminal=True, interactive=True)
-        for r, choice in (
-            (Renderer(), q), (Renderer(terminal=True), q),
-            (renderer, replace(q, prompt="\u200b")), (renderer, replace(q, on_enter="")),
-            (renderer, replace(q, prompt="\ufe0f")),
-            (renderer, replace(q, review=Section(fields=[Field("Host", "\u0301")]))),
-            (renderer, replace(q, review=Section(title="\r"))),
-        ):
+
+        def skipped(r, choice):
             out = StringIO()
             self.assertIs(r.ask(choice, out, self.fail), Answer.NOT_ASKED)
             self.assertEqual(out.getvalue(), "")
+
+        skipped(Renderer(), q)
+        skipped(Renderer(terminal=True), q)
+        renderer = Renderer(terminal=True, interactive=True)
+        for blank in CASES["blankText"]:
+            with self.subTest(text=ascii(blank)):
+                skipped(renderer, replace(q, prompt=blank))
+                skipped(renderer, replace(q, on_enter=blank))
+                for review in (Section(title=blank), Section(text=blank),
+                               Section(fields=[Field("Host", blank)])):
+                    skipped(renderer, replace(q, review=review))
+
+    def test_visible_name_keeps_fillers(self):
+        name = CASES["external"]["visibleName"]
+        q = replace(question(), review=Section(fields=[Field("Host", name)]))
+        out = StringIO()
+        renderer = Renderer(terminal=True, interactive=True)
+        self.assertIs(renderer.ask(q, out, lambda: "yes\n"), Answer.YES)
+        self.assertIn(name, out.getvalue())
 
     def test_disconnect(self):
         renderer = Renderer(terminal=True, interactive=True)

@@ -17,11 +17,12 @@ type fixtures struct {
 		Widths  []int
 		Section Section
 	}
-	External struct{ Name, Display, Command, URL string }
-	Question Question
-	After    map[Answer][]string
-	Resume   NextStep
-	Answers  []struct {
+	External  struct{ Name, Display, VisibleName, Command, URL string }
+	BlankText []string
+	Question  Question
+	After     map[Answer][]string
+	Resume    NextStep
+	Answers   []struct {
 		Name      string
 		Width     int
 		Lines     []string

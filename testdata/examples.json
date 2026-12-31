@@ -104,9 +104,15 @@
   "external": {
     "name": "oak\u001b[2J\r\n\u0007\u009b\u200b\u202e\u2028\u2029",
     "display": "oak?[2J????????",
+    "visibleName": "\u2800\u2801\u3164한글",
     "command": "& 'C:\\Program Files\\Stacksmith\\stacksmith.exe' doctor 'ops@cedar'",
     "url": "https://example.org/guide?a=1&b=2#return"
   },
+  "blankText": [
+    "", " ", "\r", "\u0301", "\u200b", "\ufe0f",
+    "\u115f", "\u1160", "\u2800", "\u3164", "\uffa0",
+    "\ud80d\udc41", "\ud80d\udc42", " \u3164\u2800\u0301\u200b "
+  ],
   "question": {
     "review": {
       "fields": [{"label": "Host", "value": "cedar"}, {"label": "Agent", "value": "scout"}],
