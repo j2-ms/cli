@@ -179,7 +179,16 @@ func (l layout) checks(checks []Check) []string {
 			longest = max(longest, len(status.label))
 		}
 	}
-	lines := []string{l.wrap(strings.Join(totals, ", "), 0, ""), ""}
+	// Keep each count with its result in narrow terminals.
+	var lines []string
+	if summary := strings.Join(totals, ", "); len(summary) <= l.width {
+		lines = append(lines, summary)
+	} else {
+		for _, count := range totals {
+			lines = append(lines, l.wrap(count, 0, ""))
+		}
+	}
+	lines = append(lines, "")
 	for _, status := range order {
 		if len(groups[status.result]) == 0 {
 			continue

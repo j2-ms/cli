@@ -11,8 +11,10 @@ see in a terminal.
    [`buzz-server setup --help`](setup-44.txt) with a saved agent and
    with a new one. Can you copy each command and the guide URL?
 2. **Understand the result.** Before upgrading cedar, read
-   `stacksmith doctor` at [44](doctor-44.txt) and [80](doctor-80.txt)
-   columns. What passed? What's still unknown and who can check?
+   `stacksmith doctor` at [20](doctor-20.txt), [44](doctor-44.txt) and
+   [80](doctor-80.txt) columns. What passed? What's still unknown and
+   who can check? Compare [all passes](passed-44.txt) with
+   [several problems](mixed-80.txt).
 3. **Make a decision.** You've approved creating scout on cedar. Its
    instructions are saved and it's stopped. You haven't approved a start.
    Try [a typo and a refusal](decline-44.txt), [Enter](enter-80.txt)

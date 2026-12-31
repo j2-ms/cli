@@ -75,7 +75,7 @@ class Conversations(unittest.TestCase):
                     # The example application knows no start was requested.
                     after = Section(text=CASES["after"][answer.value], steps=[NextStep(**CASES["resume"])])
                     seen = out.getvalue().replace("[y/N] \n", "[y/N]\n")
-                    self.transcript(case["name"], width, seen + "\n" + renderer.render(after))
+                    self.transcript(case["name"], width, seen + renderer.render(after))
 
 
 @patch.dict(os.environ, TERM="xterm-256color", clear=True)
@@ -125,6 +125,12 @@ class Terminal(unittest.TestCase):
         got = Renderer(width=20).render(Section(text=["a" * 21, "界" * 11, "e\u0301" * 20]))
         self.assertEqual(got, "a" * 20 + "\na\n" + "界" * 10 + "\n界\n" + "e\u0301" * 20 + "\n")
 
+    def test_missing_evidence(self):
+        renderer = Renderer()
+        self.assertEqual(renderer.render(Section()), "")
+        report = Section(checks=[Check("File list", result="pending")])
+        self.assertEqual(renderer.render(report), "1 unverified\n\nUnverified  File list\n")
+
     def test_pipe_does_not_prompt(self):
         read_fd, write_fd = os.pipe()
         with os.fdopen(read_fd, "rb") as reader:
@@ -140,6 +146,8 @@ class Terminal(unittest.TestCase):
         for r, choice in (
             (Renderer(), q), (Renderer(terminal=True), q),
             (renderer, replace(q, prompt="\u200b")), (renderer, replace(q, on_enter="")),
+            (renderer, replace(q, prompt="\ufe0f")),
+            (renderer, replace(q, review=Section(fields=[Field("Host", "\u0301")]))),
             (renderer, replace(q, review=Section(title="\r"))),
         ):
             out = StringIO()
@@ -159,6 +167,22 @@ class Terminal(unittest.TestCase):
         for raw, expected in ((b"yes\r", Answer.INTERRUPTED), (b"yes\r\n", Answer.YES),
                               (b"y\xff\n", Answer.INTERRUPTED)):
             self.assertIs(renderer.ask(question(), StringIO(), BytesIO(raw).readline), expected)
+
+    def test_interrupted_mid_line(self):
+        renderer = Renderer(terminal=True, interactive=True)
+        out = StringIO()
+
+        def interrupt():
+            out.write("y")  # No newline from the terminal on Ctrl+C.
+            raise KeyboardInterrupt
+
+        def disconnect():
+            out.close()
+            return "yes\n"
+
+        self.assertIs(renderer.ask(question(), out, interrupt), Answer.INTERRUPTED)
+        self.assertTrue(out.getvalue().endswith("y\n"))
+        self.assertIs(renderer.ask(question(), out, disconnect), Answer.INTERRUPTED)
 
     def test_prompt_visible_before_read_and_no_echo(self):
         renderer = Renderer(width=44, terminal=True, interactive=True)

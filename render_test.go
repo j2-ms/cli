@@ -90,6 +90,17 @@ func TestWrapping(t *testing.T) {
 	}
 }
 
+func TestMissingEvidence(t *testing.T) {
+	r := Renderer{}
+	if got := r.Render(Section{}); got != "" {
+		t.Errorf("empty section produced %q", got)
+	}
+	report := Section{Checks: []Check{{Name: "File list", Result: "pending"}}}
+	if got := r.Render(report); got != "1 unverified\n\nUnverified  File list\n" {
+		t.Errorf("unknown result: %q", got)
+	}
+}
+
 func TestPipeDoesNotPrompt(t *testing.T) {
 	capableTerminal(t)
 	reader, writer, err := os.Pipe()

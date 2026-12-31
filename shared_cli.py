@@ -77,12 +77,32 @@ class Question:
     on_enter: str
 
 
+def _read_answer(read_line: Callable[[], str | bytes]) -> Answer | None:
+    """Only a typo on a complete line calls for another attempt."""
+    try:
+        line = read_line()
+        if isinstance(line, bytes):
+            line = line.decode("utf-8")
+    except (KeyboardInterrupt, EOFError, StopIteration, OSError, ValueError):
+        return Answer.INTERRUPTED
+    if not isinstance(line, str) or not line.endswith("\n"):
+        return Answer.INTERRUPTED
+    answer = line[:-1].removesuffix("\r")
+    if any(map(_unsafe, answer)):
+        return Answer.INTERRUPTED
+    if answer.isascii() and answer.lower() in ("y", "yes"):
+        return Answer.YES
+    if answer.lower() in ("", "n", "no"):
+        return Answer.NO
+    return None
+
+
 def _unsafe(char: str) -> bool:
     return unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
 
 
 def _visible(text: str) -> bool:
-    return any(not c.isspace() and not _unsafe(c) for c in text)
+    return any(not c.isspace() and not _unsafe(c) and _cells(c) > 0 for c in text)
 
 
 def _prose(text: str) -> str:
@@ -192,9 +212,14 @@ class Renderer:
                 _, mark, plain = _CUES[result]
                 prefix = (plain if fallback else mark) + " " if self._cues() else ""
                 labels[result] = prefix + result.value.capitalize()
-        summary = ", ".join(f"{len(groups[r])} {r.value}" for r in labels)
+        totals = [f"{len(groups[r])} {r.value}" for r in labels]
+        summary = ", ".join(totals)
         column = max(map(_width, labels.values())) + 2
-        lines = self._lines(summary)
+        # Keep each count with its result in narrow terminals.
+        if len(summary) <= self.width:
+            lines = [summary]
+        else:
+            lines = [line for count in totals for line in self._lines(count)]
         separate = True
         for result, label in labels.items():
             tone = _CUES[result][0]
@@ -207,8 +232,9 @@ class Renderer:
                 else:
                     lines.extend(self._lines(label, tone=tone))
                     lines.extend(self._lines(name, 2))
-                lines.extend(self._lines(check.detail, 2))
-                separate = bool(check.detail)
+                detail = self._lines(check.detail, 2)
+                lines.extend(detail)
+                separate = bool(detail)
         return lines
 
     def _section(self, section: Section) -> str:
@@ -253,18 +279,13 @@ class Renderer:
                 if output.write(message) != len(message):
                     return Answer.INTERRUPTED
                 output.flush()
-                line = read_line()
-                if isinstance(line, bytes):
-                    line = line.decode("utf-8")
-                if not isinstance(line, str) or not line.endswith("\n"):
-                    return Answer.INTERRUPTED
-                answer = line[:-1].removesuffix("\r")
-                if any(map(_unsafe, answer)):
-                    return Answer.INTERRUPTED
-                if answer.isascii() and answer.lower() in ("y", "yes"):
-                    return Answer.YES
-                if answer.lower() in ("", "n", "no"):
-                    return Answer.NO
+                answer = _read_answer(read_line)
+                if answer is not None:
+                    # Ctrl+C can leave the cursor beside a half-typed answer.
+                    if output.write("\n") != 1:
+                        return Answer.INTERRUPTED
+                    output.flush()
+                    return answer
                 lead = "\n".join(self._lines("Enter y for yes or n for no.", 2, "1;33")) + "\n"
-        except (KeyboardInterrupt, EOFError, StopIteration, OSError, ValueError):
+        except (KeyboardInterrupt, OSError, ValueError):
             return Answer.INTERRUPTED

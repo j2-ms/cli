@@ -13,7 +13,7 @@
     },
     {
       "name": "doctor",
-      "widths": [44, 80],
+      "widths": [20, 44, 80],
       "section": {
         "title": "Health and access on cedar",
         "checks": [

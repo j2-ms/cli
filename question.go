@@ -29,7 +29,7 @@ const (
 
 func visible(text string) bool {
 	return strings.IndexFunc(text, func(r rune) bool {
-		return !unicode.IsSpace(r) && !unsafeRune(r)
+		return !unicode.IsSpace(r) && !unsafeRune(r) && runeCells(r) > 0
 	}) >= 0
 }
 
@@ -56,25 +56,40 @@ func (r Renderer) Ask(ctx context.Context, q Question, out io.Writer, readLine f
 	prompt = l.wrap(prompt, 0, "1") + " "
 	message := r.Render(q.Review) + "\n" + l.wrap("Press Enter to "+q.OnEnter+".", 0, "") + "\n"
 	for {
-		if ctx.Err() != nil || !writePrompt(out, message+prompt) || ctx.Err() != nil {
+		if ctx.Err() != nil || !writePrompt(out, message+prompt) {
 			return Interrupted
 		}
-		line, err := readLine()
-		if err != nil || ctx.Err() != nil || !strings.HasSuffix(line, "\n") {
-			return Interrupted
-		}
-		line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
-		if !utf8.ValidString(line) || strings.IndexFunc(line, unsafeRune) >= 0 {
-			return Interrupted
-		}
-		switch strings.ToLower(line) {
-		case "y", "yes":
-			return Yes
-		case "", "n", "no":
-			return No
+		if answer := readAnswer(ctx, readLine); answer != "" {
+			// Ctrl+C can leave the cursor beside a half-typed answer.
+			if !writePrompt(out, "\n") || ctx.Err() != nil {
+				return Interrupted
+			}
+			return answer
 		}
 		message = l.wrap("Enter y for yes or n for no.", 2, "1;33") + "\n"
 	}
+}
+
+// An empty answer here means a typo. Only a complete line can be retried.
+func readAnswer(ctx context.Context, readLine func() (string, error)) Answer {
+	if ctx.Err() != nil {
+		return Interrupted
+	}
+	line, err := readLine()
+	if err != nil || ctx.Err() != nil || !strings.HasSuffix(line, "\n") {
+		return Interrupted
+	}
+	line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
+	if !utf8.ValidString(line) || strings.IndexFunc(line, unsafeRune) >= 0 {
+		return Interrupted
+	}
+	switch strings.ToLower(line) {
+	case "y", "yes":
+		return Yes
+	case "", "n", "no":
+		return No
+	}
+	return ""
 }
 
 func writePrompt(out io.Writer, text string) bool {

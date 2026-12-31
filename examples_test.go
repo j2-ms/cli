@@ -110,7 +110,7 @@ func TestExamples(t *testing.T) {
 				// The example application knows no start was requested.
 				after := Section{Text: data.After[answer], Steps: []NextStep{data.Resume}}
 				seen := strings.ReplaceAll(out.String(), "[y/N] \n", "[y/N]\n")
-				transcript(t, example.Name, example.Width, seen+"\n"+r.Render(after))
+				transcript(t, example.Name, example.Width, seen+r.Render(after))
 			}
 		})
 	}
