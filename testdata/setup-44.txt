@@ -1,0 +1,13 @@
+Set up a Buzz agent
+Use an existing dedicated Linux account.
+Review the agent before creating it.
+Starting it takes separate approval.
+
+Continue saved setup on this host
+  buzz-server setup scout
+
+Set up a new agent
+  buzz-server setup scout --account buzz-scout
+
+Read the setup guide
+  https://github.com/j2-ms/buzz-server/blob/v0.18.0/docs/setup.md

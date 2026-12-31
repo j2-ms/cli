@@ -1,0 +1,7 @@
+Checks
+2 failed, 1 unverified, 1 passed
+
+Failed      Access
+Failed      Agent
+Unverified  Journal
+Passed      Inventory

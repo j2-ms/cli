@@ -1,0 +1,5 @@
+Get started
+  stacksmith setup
+    Start or continue setup on this host
+  stacksmith doctor
+    Check health and access
