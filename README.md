@@ -66,9 +66,8 @@ result stays in terminal scrollback.
    the next command? Check the actual program’s pipes, JSON and exit codes
    separately.
 
-Bring an example to [the issue tracker](https://github.com/j2-ms/cli/issues)
-if a component is missing. Use fictional data. Include the moment someone
-gets stuck and what they need to know there.
+Missing a component? [Show where someone gets stuck and propose a change](CONTRIBUTING.md#start-with-a-conversation).
+Use fictional data.
 
 ## Run both suites
 
@@ -107,8 +106,5 @@ script interface. Follow adoption in
 [Stacksmith](https://github.com/j2-ms/stacksmith/issues/73) and
 [Buzz Server](https://github.com/j2-ms/buzz-server/issues/111).
 
-The [vision](VISION.md), [glossary](UBIQUITOUS_LANGUAGE.md),
-[engineering principles](https://github.com/j2-ms/handbook/blob/main/PRINCIPLES.md),
-[CLI guidance](https://github.com/j2-ms/handbook/blob/main/experiences/cli.md)
-and [installation lifecycle](https://github.com/j2-ms/handbook/blob/main/experiences/installed-software.md)
-guide the design.
+See the [vision](VISION.md), [glossary](UBIQUITOUS_LANGUAGE.md) and
+[contributor guide](CONTRIBUTING.md) for the design and engineering guidance.
