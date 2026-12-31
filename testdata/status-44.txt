@@ -1,0 +1,11 @@
+scout on cedar
+1 unverified, 1 passed
+
+Unverified  Reply in Buzz
+  A running worker doesn't prove that scout
+  can reply in Buzz.
+
+Passed      Worker running
+
+Check a new reply in Buzz
+  buzz-server check scout

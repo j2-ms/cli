@@ -1,0 +1,14 @@
+Host: cedar
+Agent: scout
+Publish scout's profile and start scout now
+and after reboot.
+Your saved instructions won't change.
+
+Press Enter to leave scout stopped.
+Publish profile and start scout? [y/N] ^C
+
+Interrupted. No start requested.
+Your instructions are saved.
+
+Continue setup on cedar
+  buzz-server setup scout

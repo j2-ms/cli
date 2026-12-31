@@ -1,0 +1,11 @@
+Health and access on cedar
+1 unverified, 2 passed
+
+Unverified  Maintenance journal
+  I couldn't read the journal. An earlier update may be unfinished.
+
+Passed      Docker inventory
+Passed      Tailscale connection
+
+Before upgrading
+  Ask the host administrator to check for interrupted maintenance on cedar.

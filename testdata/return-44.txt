@@ -1,0 +1,5 @@
+Host: cedar
+I couldn't confirm that scout started.
+
+Check its status before trying again
+  buzz-server status scout
