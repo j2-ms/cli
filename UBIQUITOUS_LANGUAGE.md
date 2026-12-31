@@ -23,7 +23,7 @@ the task. Someone can finish setup without knowing what a renderer is.
 | **Renderer** | The code that lays out components for a particular output stream. It accounts for available columns, color and supported symbols. |
 | **Transcript** | A sequence of displayed lines and any operator responses. Use fictional examples in reviews and tests. Omit secrets. |
 | **Field** | A label and a value, such as `Host: cedar`. |
-| **Literal** | Text whose exact content matters, such as a command, URL or identifier. Validate it before display. Preserve it as one logical line, even when the terminal wraps it visually. |
+| **Literal** | Text to copy exactly, such as a command, URL or identifier. The application validates the value and quotes command arguments for the intended shell. The renderer neutralizes terminal control characters and keeps the text on one logical line, even when the terminal wraps it visually. |
 | **Cue** | A word, symbol or use of color that helps someone recognize a question, warning or result. The words carry the meaning on their own. |
 | **Progress** | The step currently under way. It calls for no answer and promises no outcome. |
 | **Check** | A test of a specific condition. **Passed** means evidence supports it. **Failed** means evidence contradicts it. **Unverified** means evidence is missing or inconclusive. |
