@@ -78,10 +78,16 @@ directory, run the following commands. Go fetches the pinned Unicode
 width package on the first build. Python needs no packages from pip.
 
 ```sh
-go test ./...
+gofmt -l .
 go vet ./...
+go test -shuffle=on ./...
 python3 -B -m unittest discover -v
+python3 -B -m testdata.parity
 ```
+
+`gofmt -l .` should print no paths. The last command uses both toolchains
+to [compare the renderers](testdata/README.md#compare-the-renderers).
+Each language's own tests run independently.
 
 When changing a conversation, review the transcript first, then check
 both implementations. Test what happens when a reader returns with work

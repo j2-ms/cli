@@ -25,3 +25,16 @@ see in a terminal.
    [`buzz-server`](return-44.txt). What should you check before another
    attempt? After [`buzz-server status scout`](status-44.txt), can you
    tell whether scout can reply in Buzz?
+
+## Compare the renderers
+
+The transcripts above define the output we expect. To catch differences
+outside those examples, run `python3 -B -m testdata.parity` from the
+repository root with Go on your path. CI runs the same comparison.
+
+[The generator](parity.py) varies widths, terminal settings and text,
+including combining marks, blank fields and control characters. It uses
+a fixed seed and sends the same cases to [Go](parity.go) and Python.
+On a difference, it prints the input and both versions of the report,
+answer and prompt. Check the intended behavior before changing either
+renderer. Agreement alone can't tell you whether both got it right.
