@@ -1,0 +1,146 @@
+{
+  "examples": [
+    {
+      "name": "help",
+      "widths": [20, 44, 80],
+      "section": {
+        "title": "Get started",
+        "commands": [
+          {"text": "stacksmith setup", "description": "Start or continue setup on this host"},
+          {"text": "stacksmith doctor", "description": "Check health and access"}
+        ]
+      }
+    },
+    {
+      "name": "doctor",
+      "widths": [44, 80],
+      "section": {
+        "title": "Health and access on cedar",
+        "checks": [
+          {"name": "Docker inventory", "result": "passed"},
+          {
+            "name": "Maintenance journal",
+            "result": "unverified",
+            "detail": "I couldn't read the journal. An earlier update may be unfinished."
+          },
+          {"name": "Tailscale connection", "result": "passed"}
+        ],
+        "steps": [
+          {
+            "title": "Before upgrading",
+            "text": "Ask the host administrator to check for interrupted maintenance on cedar."
+          }
+        ]
+      }
+    },
+    {
+      "name": "setup",
+      "widths": [44],
+      "section": {
+        "title": "Set up a Buzz agent",
+        "text": [
+          "Use an existing dedicated Linux account.",
+          "Review the agent before creating it.",
+          "Starting it takes separate approval."
+        ],
+        "steps": [
+          {"title": "Continue saved setup on this host", "literal": "buzz-server setup scout"},
+          {"title": "Set up a new agent", "literal": "buzz-server setup scout --account buzz-scout"},
+          {"title": "Read the setup guide", "literal": "https://github.com/j2-ms/buzz-server/blob/v0.18.0/docs/setup.md"}
+        ]
+      }
+    },
+    {
+      "name": "return",
+      "widths": [44],
+      "section": {
+        "fields": [{"label": "Host", "value": "cedar"}],
+        "text": ["I couldn't confirm that scout started."],
+        "steps": [{"title": "Check its status before trying again", "literal": "buzz-server status scout"}]
+      }
+    },
+    {
+      "name": "status",
+      "widths": [44],
+      "section": {
+        "title": "scout on cedar",
+        "checks": [
+          {"name": "Worker running", "result": "passed"},
+          {
+            "name": "Reply in Buzz",
+            "result": "unverified",
+            "detail": "A running worker doesn't prove that scout can reply in Buzz."
+          }
+        ],
+        "steps": [{"title": "Check a new reply in Buzz", "literal": "buzz-server check scout"}]
+      }
+    },
+    {
+      "name": "passed",
+      "widths": [44],
+      "section": {
+        "title": "Health and access on cedar",
+        "checks": [
+          {"name": "Maintenance journal", "result": "passed"},
+          {"name": "Docker inventory", "result": "passed"},
+          {"name": "Tailscale connection", "result": "passed"}
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "widths": [80],
+      "section": {
+        "title": "Checks",
+        "checks": [
+          {"name": "Inventory", "result": "passed"},
+          {"name": "Journal", "result": "unverified"},
+          {"name": "Access", "result": "failed"},
+          {"name": "Agent", "result": "failed"}
+        ]
+      }
+    }
+  ],
+  "external": {
+    "name": "oak\u001b[2J\r\n\u0007\u009b\u200b\u202e\u2028\u2029",
+    "display": "oak?[2J????????",
+    "command": "& 'C:\\Program Files\\Stacksmith\\stacksmith.exe' doctor 'ops@cedar'",
+    "url": "https://example.org/guide?a=1&b=2#return"
+  },
+  "question": {
+    "review": {
+      "fields": [{"label": "Host", "value": "cedar"}, {"label": "Agent", "value": "scout"}],
+      "text": [
+        "Publish scout's profile and start scout now and after reboot.",
+        "Your saved instructions won't change."
+      ]
+    },
+    "prompt": "Publish profile and start scout?",
+    "onEnter": "leave scout stopped"
+  },
+  "after": {
+    "no": ["No start requested.", "Your instructions are saved."],
+    "interrupted": ["Interrupted. No start requested.", "Your instructions are saved."]
+  },
+  "resume": {"title": "Continue setup on cedar", "literal": "buzz-server setup scout"},
+  "answers": [
+    {"name": "decline", "width": 44, "lines": ["yse\n", "n\n"], "want": "no"},
+    {"name": "enter", "width": 80, "lines": ["\n"], "want": "no"},
+    {"name": "interrupt", "width": 44, "lines": [], "interrupt": true, "want": "interrupted"},
+    {"name": "explicit", "lines": ["y\n"], "want": "yes"},
+    {"name": "windows", "lines": ["YeS\r\n"], "want": "yes"},
+    {"name": "corrected", "lines": ["yse\n", "yes\n"], "want": "yes"},
+    {"name": "refusal", "lines": ["NO\r\n"], "want": "no"},
+    {"name": "windows-enter", "lines": ["\r\n"], "want": "no"},
+    {"name": "eof", "lines": [], "want": "interrupted"},
+    {"name": "typo-then-eof", "lines": ["yse\n"], "want": "interrupted"},
+    {"name": "partial", "lines": ["y"], "want": "interrupted"},
+    {"name": "lost-before-enter", "lines": ["yes"], "want": "interrupted"},
+    {"name": "incomplete-crlf", "lines": ["yes\r"], "want": "interrupted"},
+    {"name": "extra-spaces", "lines": [" y \n"], "want": "interrupted"},
+    {"name": "pasted-lines", "lines": ["no\nyes\n"], "want": "interrupted"},
+    {"name": "control", "lines": ["y\u0003\n"], "want": "interrupted"},
+    {"name": "hidden", "lines": ["y\u200bes\n"], "want": "interrupted"},
+    {"name": "lookalike", "lines": ["ye\u017f\n"], "want": "interrupted"}
+  ]
+}

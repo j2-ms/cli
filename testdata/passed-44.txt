@@ -1,0 +1,6 @@
+Health and access on cedar
+3 passed
+
+Passed  Maintenance journal
+Passed  Docker inventory
+Passed  Tailscale connection
