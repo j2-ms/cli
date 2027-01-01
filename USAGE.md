@@ -151,10 +151,14 @@ that includes [LICENSE](LICENSE). The `v0.1.0` release predates that
 file. Update the pin, source and notices together so you can review the
 diff and roll back to the previous set.
 
-Give recipients a copy of the Apache License, Version 2.0.
-If your product already includes that text, identify j2-ms CLI as covered
-by it. Retain applicable notices and add a prominent note to each file
-you modify explaining that you changed it.
+Give recipients a copy of the Apache License, Version 2.0. Retain
+applicable notices and add a prominent note to each file you modify
+stating that you changed it. If your product already includes the
+license text, you can identify the library in your notices like this.
+
+```text
+j2-ms CLI (https://github.com/j2-ms/cli) is licensed under Apache-2.0.
+```
 
 - **[Stacksmith](https://github.com/j2-ms/stacksmith/issues/73)** can
   import `github.com/j2-ms/cli` in its human output code. In the build
