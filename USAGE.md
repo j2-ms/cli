@@ -146,20 +146,35 @@ before any retry. A running worker still leaves the
 
 ## Ship a reviewed revision
 
-Pin the full reviewed commit in each product's build. Keep the revision,
-source and applicable notices with the product so a future update can
-review the diff and roll back to the previous pin.
+Pin the full reviewed commit in each product's build. Choose a revision
+that includes [LICENSE](LICENSE). The `v0.1.0` release predates that
+file. Update the pin, source and notices together so you can review the
+diff and roll back to the previous set.
+
+Give recipients a copy of the Apache License, Version 2.0. Retain
+applicable notices and add a prominent note to each file you modify
+stating that you changed it. If your product already includes the
+license text, you can identify the library in your notices like this.
+
+```text
+j2-ms CLI (https://github.com/j2-ms/cli) is licensed under Apache-2.0.
+```
 
 - **[Stacksmith](https://github.com/j2-ms/stacksmith/issues/73)** can
   import `github.com/j2-ms/cli` in its human output code. In the build
   checkout, with the commit in `revision`, run
   `go get "github.com/j2-ms/cli@$revision"`, `go mod tidy` and
   `go mod verify`. Review and commit `go.mod` and `go.sum`, including
-  the Unicode width dependency. Ship the normal single executable.
+  the Unicode width dependency. Identify j2-ms CLI in the product's
+  notices and include `LICENSE` and `PATENTS` from the selected version
+  of `golang.org/x/text`. Embed the license and notices in the single
+  executable and check them offline with `stacksmith licenses`.
 - **[Buzz Server](https://github.com/j2-ms/buzz-server/issues/111)** can
   copy [shared_cli.py](shared_cli.py) unchanged into
   `buzz_server/shared_cli.py` at build time. Import it from the operator
-  CLI. With the [v0.18.0 builder](https://github.com/j2-ms/buzz-server/blob/v0.18.0/buzz_server/release.py#L30-L125),
+  CLI. It can print `shared_cli.LICENSE_TEXT` directly for offline
+  reading without adding an archive member.
+  With the [v0.18.0 builder](https://github.com/j2-ms/buzz-server/blob/v0.18.0/buzz_server/release.py#L30-L125),
   add `shared_cli` to `COMMAND_MODULES` to keep the member count unchanged.
   Keep the 64-member and 8 MiB limits and the
   [worker allowlist](https://github.com/j2-ms/buzz-server/blob/v0.18.0/buzz_server/worker_payload.py)

@@ -5,6 +5,9 @@ from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -34,6 +37,22 @@ def question():
 
 def example(name):
     return section(next(case["section"] for case in CASES["examples"] if case["name"] == name))
+
+
+class Distribution(unittest.TestCase):
+    def test_standalone_license(self):
+        root = Path(__file__).parent
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "shared_cli.py").write_bytes((root / "shared_cli.py").read_bytes())
+            # No checkout, site packages or docstrings available to the standalone module.
+            license_text = subprocess.check_output(
+                [sys.executable, "-I", "-S", "-OO", "-B", "-c",
+                 "import runpy, sys\n"
+                 "module = runpy.run_path('shared_cli.py')\n"
+                 "sys.stdout.buffer.write(module['LICENSE_TEXT'].encode('utf-8'))"],
+                cwd=folder,
+            )
+        self.assertEqual(license_text, (root / "LICENSE").read_bytes())
 
 
 @patch.dict(os.environ, TERM="xterm", NO_COLOR="")
