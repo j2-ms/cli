@@ -108,3 +108,10 @@ script interface. Follow adoption in
 
 See the [vision](VISION.md), [glossary](UBIQUITOUS_LANGUAGE.md) and
 [contributor guide](CONTRIBUTING.md) for the design and engineering guidance.
+
+## License
+
+The Go package, Python module, examples and documentation are licensed
+under the [Apache License, Version 2.0](LICENSE). The standalone Python
+file includes the full text in `shared_cli.LICENSE_TEXT`. See how to
+[ship the license and notices with your CLI](USAGE.md#ship-a-reviewed-revision).
